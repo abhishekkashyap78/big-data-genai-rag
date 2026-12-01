@@ -174,7 +174,7 @@ the FastAPI service to a public host, then add this value in the app's
 **Settings > Secrets** page:
 
 ```toml
-API_BASE_URL = "https://your-public-api.example.com"
+API_BASE_URL = "https://big-data-genai-rag-090.streamlit.app/"
 ```
 
 The app can also read `API_BASE_URL` from a deployment environment variable.
