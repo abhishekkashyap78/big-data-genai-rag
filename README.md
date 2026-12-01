@@ -167,6 +167,19 @@ The container exposes port `8000` and mounts `data/` so locally generated
 artifacts are visible. Ollama runs on the host; on Windows, the API container
 uses `http://host.docker.internal:11434` to reach it.
 
+## Streamlit Community Cloud
+
+Streamlit Community Cloud cannot reach `127.0.0.1:8000` on your computer. Deploy
+the FastAPI service to a public host, then add this value in the app's
+**Settings > Secrets** page:
+
+```toml
+API_BASE_URL = "https://your-public-api.example.com"
+```
+
+The app can also read `API_BASE_URL` from a deployment environment variable.
+Do not commit the real secrets file; `.streamlit/secrets.toml` is ignored by Git.
+
 ## Resource notes
 
 - Spark is configured for local execution with a 2 GB driver memory limit.

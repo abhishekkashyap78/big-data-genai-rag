@@ -7,7 +7,11 @@ import streamlit as st
 from ui.api_client import ApiClientError, ask_api, get_api_health
 
 
-DEFAULT_API_URL = os.getenv("API_BASE_URL", "http://127.0.0.1:8000")
+DEFAULT_API_URL = (
+    st.secrets.get("API_BASE_URL")
+    or os.getenv("API_BASE_URL")
+    or "http://127.0.0.1:8000"
+)
 SUGGESTED_QUESTIONS = (
     "Which payment type has the highest average fare?",
     "Compare average trip distance by payment type.",
