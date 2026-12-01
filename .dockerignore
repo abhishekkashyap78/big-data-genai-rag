@@ -5,4 +5,8 @@ __pycache__
 .pytest_cache
 data/raw/*
 data/processed/*
+!data/processed/faiss_index/
+!data/processed/faiss_index/analytics.faiss
+!data/processed/faiss_index/metadata.json
 data/gold/*
+!data/gold/analytics_facts.json
