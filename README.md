@@ -180,6 +180,21 @@ API_BASE_URL = "https://your-fastapi-service.example.com"
 The app can also read `API_BASE_URL` from a deployment environment variable.
 Do not commit the real secrets file; `.streamlit/secrets.toml` is ignored by Git.
 
+### Deploy FastAPI on Render
+
+1. Open Render and choose **New > Blueprint**.
+2. Select this GitHub repository.
+3. Render reads `render.yaml` and deploys the API Docker image.
+4. Set `OLLAMA_BASE_URL` to a publicly reachable Ollama endpoint and `OLLAMA_MODEL`
+   to `qwen2.5:3b`.
+5. Copy the Render service URL, which should look like
+   `https://your-service.onrender.com`.
+6. In Streamlit Cloud, replace `API_BASE_URL` with that Render URL and reboot.
+
+The API Docker image cannot include your locally ignored FAISS index or downloaded
+data unless they are committed or supplied through persistent storage. A public
+API also needs Ollama available over HTTPS or another network-accessible URL.
+
 ## Resource notes
 
 - Spark is configured for local execution with a 2 GB driver memory limit.

@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: big-data-genai-rag-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: OLLAMA_BASE_URL
+        value: https://your-ollama-service.example.com
+      - key: OLLAMA_MODEL
+        value: qwen2.5:3b
