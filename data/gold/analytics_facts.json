@@ -1,0 +1,18 @@
+[
+  {
+    "id": "payment_type_1",
+    "text": "Payment type 1 had 2273568 trips, an average fare of $18.40, an average total charge of $28.10, and an average trip distance of 3.30 miles."
+  },
+  {
+    "id": "payment_type_2",
+    "text": "Payment type 2 had 417910 trips, an average fare of $18.64, an average total charge of $23.89, and an average trip distance of 3.32 miles."
+  },
+  {
+    "id": "payment_type_3",
+    "text": "Payment type 3 had 9885 trips, an average fare of $17.19, an average total charge of $22.29, and an average trip distance of 2.87 miles."
+  },
+  {
+    "id": "payment_type_4",
+    "text": "Payment type 4 had 22717 trips, an average fare of $19.69, an average total charge of $25.04, and an average trip distance of 3.44 miles."
+  }
+]

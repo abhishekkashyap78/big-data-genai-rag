@@ -191,14 +191,16 @@ Do not commit the real secrets file; `.streamlit/secrets.toml` is ignored by Git
    `https://your-service.onrender.com`.
 6. In Streamlit Cloud, replace `API_BASE_URL` with that Render URL and reboot.
 
-The API Docker image cannot include your locally ignored FAISS index or downloaded
-data unless they are committed or supplied through persistent storage. A public
-API also needs Ollama available over HTTPS or another network-accessible URL.
+The small Gold facts file and FAISS index are included in Git for the API
+deployment. The raw taxi download and cleaned trip Parquet stay out of Git. The
+deployed API also needs Ollama available over HTTPS or another network-accessible
+URL; configure `OLLAMA_BASE_URL` in Render to point to that service.
 
 ## Resource notes
 
 - Spark is configured for local execution with a 2 GB driver memory limit.
 - The default data download is one month; only use larger ranges after verifying
   free disk space and memory.
-- Keep downloaded datasets, model files, indexes, and virtual environments out
-  of Git; `.gitignore` is configured for these generated files.
+- Keep downloaded datasets, cleaned trip data, model files, and virtual
+  environments out of Git; the compact Gold facts and FAISS index are the
+  exception needed by the deployed API.

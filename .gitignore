@@ -10,7 +10,12 @@ data/raw/*
 !data/raw/.gitkeep
 data/processed/*
 !data/processed/.gitkeep
+!data/processed/faiss_index/
+data/processed/faiss_index/*
+!data/processed/faiss_index/analytics.faiss
+!data/processed/faiss_index/metadata.json
 data/gold/*
 !data/gold/.gitkeep
+!data/gold/analytics_facts.json
 *.log
 .streamlit/secrets.toml
