@@ -15,6 +15,7 @@ TAXI_YEAR = int(os.getenv("TAXI_YEAR", "2024"))
 TAXI_MONTH = int(os.getenv("TAXI_MONTH", "1"))
 OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434").rstrip("/")
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen2.5:3b")
+RAG_ANSWER_MODE = os.getenv("RAG_ANSWER_MODE", "ollama").strip().lower()
 EMBEDDING_MODEL = os.getenv(
     "EMBEDDING_MODEL",
     "BAAI/bge-small-en-v1.5",

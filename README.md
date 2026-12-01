@@ -185,16 +185,17 @@ Do not commit the real secrets file; `.streamlit/secrets.toml` is ignored by Git
 1. Open Render and choose **New > Blueprint**.
 2. Select this GitHub repository.
 3. Render reads `render.yaml` and deploys the API Docker image.
-4. Set `OLLAMA_BASE_URL` to a publicly reachable Ollama endpoint and `OLLAMA_MODEL`
-   to `qwen2.5:3b`.
+4. The Render Blueprint uses `RAG_ANSWER_MODE=facts`, which answers from the
+   indexed Gold facts without requiring a separately hosted language model.
 5. Copy the Render service URL, which should look like
    `https://your-service.onrender.com`.
 6. In Streamlit Cloud, replace `API_BASE_URL` with that Render URL and reboot.
 
 The small Gold facts file and FAISS index are included in Git for the API
 deployment. The raw taxi download and cleaned trip Parquet stay out of Git. The
-deployed API also needs Ollama available over HTTPS or another network-accessible
-URL; configure `OLLAMA_BASE_URL` in Render to point to that service.
+facts mode is a simple, deterministic analytics response mode, not LLM-generated
+text. To use Ollama-generated answers instead, set `RAG_ANSWER_MODE=ollama` and
+configure `OLLAMA_BASE_URL` to a separately hosted Ollama API.
 
 ## Resource notes
 

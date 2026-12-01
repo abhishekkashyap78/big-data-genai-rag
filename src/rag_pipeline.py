@@ -1,11 +1,18 @@
-"""Retrieve analytics facts and generate cited answers using local Ollama."""
+"""Retrieve analytics facts and answer questions with citations."""
 
 import json
+import re
 from dataclasses import dataclass
 
 import requests
 
-from src.config import EMBEDDING_MODEL, INDEX_DIR, OLLAMA_BASE_URL, OLLAMA_MODEL
+from src.config import (
+    EMBEDDING_MODEL,
+    INDEX_DIR,
+    OLLAMA_BASE_URL,
+    OLLAMA_MODEL,
+    RAG_ANSWER_MODE,
+)
 
 
 @dataclass(frozen=True)
@@ -13,6 +20,15 @@ class RetrievedFact:
     fact_id: str
     text: str
     score: float
+
+
+_ANALYTICS_FACT_PATTERN = re.compile(
+    r"Payment type (?P<payment_type>\d+) had "
+    r"(?P<trip_count>[\d,]+) trips, an average fare of "
+    r"\$(?P<average_fare>\d+\.\d+), an average total charge of "
+    r"\$(?P<average_total>\d+\.\d+), and an average trip distance of "
+    r"(?P<average_distance>\d+\.\d+) miles\."
+)
 
 
 def index_is_ready() -> bool:
@@ -60,8 +76,125 @@ def retrieve(question: str, top_k: int = 3) -> list[RetrievedFact]:
     ]
 
 
+def _answer_from_analytics_facts(question: str) -> dict[str, object]:
+    """Answer common analytics questions directly from indexed Gold facts."""
+    metadata = json.loads((INDEX_DIR / "metadata.json").read_text(encoding="utf-8"))
+    if not isinstance(metadata, list) or not metadata:
+        raise RuntimeError("The analytics facts file is empty or invalid.")
+
+    facts: list[dict[str, object]] = []
+    for item in metadata:
+        if (
+            not isinstance(item, dict)
+            or not isinstance(item.get("id"), str)
+            or not isinstance(item.get("text"), str)
+        ):
+            raise RuntimeError("The analytics facts file contains an invalid entry.")
+        match = _ANALYTICS_FACT_PATTERN.fullmatch(item["text"])
+        if match is None:
+            raise RuntimeError("The analytics facts use an unsupported format.")
+        fact: dict[str, object] = {
+            "id": item["id"],
+            "text": item["text"],
+            **match.groupdict(),
+        }
+        fact["payment_type"] = int(str(fact["payment_type"]))
+        fact["trip_count"] = int(str(fact["trip_count"]).replace(",", ""))
+        for field in ("average_fare", "average_total", "average_distance"):
+            fact[field] = float(str(fact[field]))
+        facts.append(fact)
+
+    normalized_question = question.casefold()
+    if "total" in normalized_question or "charge" in normalized_question:
+        metric = "average_total"
+        metric_label = "average total charge"
+    elif "distance" in normalized_question:
+        metric = "average_distance"
+        metric_label = "average trip distance"
+    elif "fare" in normalized_question:
+        metric = "average_fare"
+        metric_label = "average fare"
+    elif (
+        "trip" in normalized_question
+        or "count" in normalized_question
+        or "how many" in normalized_question
+    ):
+        metric = "trip_count"
+        metric_label = "trip count"
+    else:
+        metric = None
+        metric_label = ""
+
+    if metric is None:
+        answer = "Available analytics facts: " + " ".join(
+            f"{fact['text']} [{fact['id']}]" for fact in facts
+        )
+        selected_facts = facts
+    else:
+        descending = "highest" in normalized_question or "most" in normalized_question
+        ascending = "lowest" in normalized_question or "least" in normalized_question
+        if descending or ascending:
+            selected = (
+                max(facts, key=lambda fact: float(str(fact[metric])))
+                if descending
+                else min(facts, key=lambda fact: float(str(fact[metric])))
+            )
+            value = selected[metric]
+            formatted_value = (
+                f"{int(value):,} trips"
+                if metric == "trip_count"
+                else (
+                    f"${float(value):.2f}"
+                    if metric in {"average_fare", "average_total"}
+                    else f"{float(value):.2f} miles"
+                )
+            )
+            direction = "highest" if descending else "lowest"
+            answer = (
+                f"Payment type {selected['payment_type']} has the {direction} "
+                f"{metric_label}: {formatted_value} [{selected['id']}]."
+            )
+            selected_facts = [selected]
+        else:
+            facts.sort(key=lambda fact: int(str(fact["payment_type"])))
+            values = []
+            for fact in facts:
+                value = fact[metric]
+                formatted_value = (
+                    f"{int(value):,} trips"
+                    if metric == "trip_count"
+                    else (
+                        f"${float(value):.2f}"
+                        if metric in {"average_fare", "average_total"}
+                        else f"{float(value):.2f} miles"
+                    )
+                )
+                values.append(
+                    f"Payment type {fact['payment_type']}: "
+                    f"{formatted_value} [{fact['id']}]"
+                )
+            answer = f"{metric_label.title()} by payment type: " + "; ".join(values)
+            selected_facts = facts
+
+    return {
+        "answer": answer,
+        "citations": [
+            {"id": str(fact["id"]), "text": str(fact["text"])}
+            for fact in selected_facts
+        ],
+        "confidence": 1.0,
+    }
+
+
 def answer_question(question: str, top_k: int = 3) -> dict[str, object]:
-    """Generate an answer grounded in retrieved facts, with citations."""
+    """Answer with indexed facts or generate a cited answer with Ollama."""
+    if RAG_ANSWER_MODE == "facts":
+        return _answer_from_analytics_facts(question)
+    if RAG_ANSWER_MODE != "ollama":
+        raise RuntimeError(
+            "RAG_ANSWER_MODE must be either 'facts' or 'ollama'."
+        )
+
     facts = retrieve(question, top_k=top_k)
     if not facts:
         raise RuntimeError("No matching analytics facts were retrieved.")
