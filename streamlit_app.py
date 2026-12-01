@@ -3,12 +3,18 @@
 import os
 
 import streamlit as st
+from streamlit.errors import StreamlitSecretNotFoundError
 
 from ui.api_client import ApiClientError, ask_api, get_api_health
 
 
+try:
+    API_BASE_URL_FROM_SECRETS = st.secrets.get("API_BASE_URL")
+except StreamlitSecretNotFoundError:
+    API_BASE_URL_FROM_SECRETS = None
+
 DEFAULT_API_URL = (
-    st.secrets.get("API_BASE_URL")
+    API_BASE_URL_FROM_SECRETS
     or os.getenv("API_BASE_URL")
     or "http://127.0.0.1:8000"
 )
