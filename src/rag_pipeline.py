@@ -38,6 +38,11 @@ def index_is_ready() -> bool:
     ).is_file()
 
 
+def analytics_facts_are_ready() -> bool:
+    """Return whether bundled analytics facts are available."""
+    return (INDEX_DIR / "metadata.json").is_file()
+
+
 def retrieve(question: str, top_k: int = 3) -> list[RetrievedFact]:
     """Retrieve the closest Gold facts using normalized vector similarity."""
     try:
@@ -76,7 +81,7 @@ def retrieve(question: str, top_k: int = 3) -> list[RetrievedFact]:
     ]
 
 
-def _answer_from_analytics_facts(question: str) -> dict[str, object]:
+def answer_from_analytics_facts(question: str) -> dict[str, object]:
     """Answer common analytics questions directly from indexed Gold facts."""
     metadata = json.loads((INDEX_DIR / "metadata.json").read_text(encoding="utf-8"))
     if not isinstance(metadata, list) or not metadata:
@@ -189,7 +194,7 @@ def _answer_from_analytics_facts(question: str) -> dict[str, object]:
 def answer_question(question: str, top_k: int = 3) -> dict[str, object]:
     """Answer with indexed facts or generate a cited answer with Ollama."""
     if RAG_ANSWER_MODE == "facts":
-        return _answer_from_analytics_facts(question)
+        return answer_from_analytics_facts(question)
     if RAG_ANSWER_MODE != "ollama":
         raise RuntimeError(
             "RAG_ANSWER_MODE must be either 'facts' or 'ollama'."

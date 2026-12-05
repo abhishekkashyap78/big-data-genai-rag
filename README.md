@@ -84,16 +84,15 @@ Open `http://127.0.0.1:8000/docs` for the interactive API documentation.
 `GET /health` checks the service and whether the local FAISS index is ready.
 `POST /ask` becomes available after the data pipeline and embedding steps below.
 
-Run the Streamlit chat UI in a second terminal:
+Run the Streamlit analytics UI:
 
 ```powershell
 streamlit run streamlit_app.py
 ```
 
-Open `http://localhost:8501`. The sidebar shows API and index status. If the
-API URL differs from `http://127.0.0.1:8000`, update it there and refresh the
-status. Questions are enabled after the RAG index is built; responses display
-their retrieval confidence and source citations.
+Open `http://localhost:8501`. The Streamlit UI answers from the bundled Gold
+analytics facts directly, so it does not depend on the API being running.
+Responses display their source citations.
 
 ## 4. Build the data layers
 
@@ -169,18 +168,14 @@ uses `http://host.docker.internal:11434` to reach it.
 
 ## Streamlit Community Cloud
 
-Streamlit Community Cloud cannot reach `127.0.0.1:8000` on your computer. Deploy
-the FastAPI service to a public host, then add this value in the app's
-**Settings > Secrets** page:
+The Streamlit app answers from analytics facts bundled in this repository. It
+does not need a separate FastAPI host or an `API_BASE_URL` secret, so a sleeping
+or unavailable API does not prevent questions from being answered. The app can
+answer the supported fare, total-charge, distance, and trip-count questions
+from those bundled facts. Streamlit Community Cloud may still sleep or restart
+the app according to its hosting limits.
 
-```toml
-API_BASE_URL = "https://your-fastapi-service.example.com"
-```
-
-The app can also read `API_BASE_URL` from a deployment environment variable.
-Do not commit the real secrets file; `.streamlit/secrets.toml` is ignored by Git.
-
-### Deploy FastAPI on Render
+### Optional: Deploy the FastAPI service on Render
 
 1. Open Render and choose **New > Blueprint**.
 2. Select this GitHub repository.
@@ -189,7 +184,8 @@ Do not commit the real secrets file; `.streamlit/secrets.toml` is ignored by Git
    indexed Gold facts without requiring a separately hosted language model.
 5. Copy the Render service URL, which should look like
    `https://your-service.onrender.com`.
-6. In Streamlit Cloud, replace `API_BASE_URL` with that Render URL and reboot.
+6. Call the service's `/health` endpoint to confirm it is ready. This API is
+   optional and is not required by the Streamlit app.
 
 The small Gold facts file and FAISS index are included in Git for the API
 deployment. The raw taxi download and cleaned trip Parquet stay out of Git. The
